@@ -1,0 +1,66 @@
+{% extends 'accounts/base.html' %}
+{% block content %}
+
+<div style="padding:30px; max-width:650px; margin:auto;">
+    <h2 style="color:#0077b6;">👤 Patient Detail</h2>
+
+    <div style="background:white; border-radius:12px; padding:30px;
+                box-shadow:0 5px 20px rgba(0,0,0,0.08); margin-top:20px;">
+        <table style="width:100%; border-collapse:collapse;">
+            {% with rows=patient %}
+            <tr style="border-bottom:1px solid #f0f0f0;">
+                <td style="padding:12px;color:#888;width:35%;">Username</td>
+                <td style="padding:12px;font-weight:600;">{{ patient.username }}</td>
+            </tr>
+            <tr style="border-bottom:1px solid #f0f0f0;">
+                <td style="padding:12px;color:#888;">Full Name</td>
+                <td style="padding:12px;">{{ patient.get_full_name|default:"—" }}</td>
+            </tr>
+            <tr style="border-bottom:1px solid #f0f0f0;">
+                <td style="padding:12px;color:#888;">Email</td>
+                <td style="padding:12px;">{{ patient.email }}</td>
+            </tr>
+            <tr style="border-bottom:1px solid #f0f0f0;">
+                <td style="padding:12px;color:#888;">Phone</td>
+                <td style="padding:12px;">{{ patient.phone|default:"—" }}</td>
+            </tr>
+            <tr style="border-bottom:1px solid #f0f0f0;">
+                <td style="padding:12px;color:#888;">Date of Birth</td>
+                <td style="padding:12px;">{{ patient.date_of_birth|default:"—" }}</td>
+            </tr>
+            <tr style="border-bottom:1px solid #f0f0f0;">
+                <td style="padding:12px;color:#888;">Joined</td>
+                <td style="padding:12px;">{{ patient.date_joined|date:"M d, Y" }}</td>
+            </tr>
+            <tr style="border-bottom:1px solid #f0f0f0;">
+                <td style="padding:12px;color:#888;">Last Login</td>
+                <td style="padding:12px;">{{ patient.last_login|date:"M d, Y H:i"|default:"—" }}</td>
+            </tr>
+            <tr>
+                <td style="padding:12px;color:#888;">Status</td>
+                <td style="padding:12px;">
+                    {% if patient.is_active %}
+                        <span style="background:#d1fae5;color:#065f46;padding:4px 12px;
+                                     border-radius:20px;font-size:0.85rem;">Active</span>
+                    {% else %}
+                        <span style="background:#fee2e2;color:#991b1b;padding:4px 12px;
+                                     border-radius:20px;font-size:0.85rem;">Inactive</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endwith %}
+        </table>
+    </div>
+
+    <div style="margin-top:20px; display:flex; gap:10px;">
+        <a href="{% url 'dashboard' %}"
+           style="padding:10px 20px;background:#0077b6;color:white;
+                  border-radius:8px;text-decoration:none;">← Back to Dashboard</a>
+        <a href="{% url 'admin_delete_patient' patient.id %}"
+           onclick="return confirm('Are you sure you want to delete this patient?')"
+           style="padding:10px 20px;background:#ef4444;color:white;
+                  border-radius:8px;text-decoration:none;">🗑 Delete Patient</a>
+    </div>
+</div>
+
+{% endblock %}

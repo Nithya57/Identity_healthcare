@@ -1,0 +1,153 @@
+{% extends 'accounts/base.html' %}
+{% block content %}
+
+<style>
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px,1fr));
+    gap: 20px;
+    padding: 30px;
+}
+.card {
+    background: white;
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+    text-align: center;
+}
+.card h2 { font-size: 2rem; color: #0077b6; margin: 0 0 8px; }
+.card p  { color: #555; margin: 0; }
+
+.actions { margin-top: 30px; text-align: center; }
+.actions a {
+    margin: 10px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    background: #00b4d8;
+    color: white;
+    text-decoration: none;
+    display: inline-block;
+}
+.actions a:hover { background: #0077b6; }
+
+.section { padding: 0 30px 40px; margin-top: 40px; }
+.section h2 { color: #0077b6; margin-bottom: 15px; font-size: 1.4rem; }
+
+.search-bar { display:flex; justify-content:flex-end; margin-bottom:15px; }
+.search-bar input {
+    padding: 8px 14px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    width: 250px;
+    font-size: 0.9rem;
+}
+.search-bar input:focus { border-color:#00b4d8; outline:none; }
+
+.table-wrapper {
+    overflow-x: auto;
+    border-radius: 12px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+}
+table { width:100%; border-collapse:collapse; background:white; }
+thead { background:#0077b6; color:white; }
+thead th { padding:14px 18px; text-align:left; font-weight:600; }
+tbody tr { border-bottom:1px solid #f0f0f0; transition:background 0.2s; }
+tbody tr:hover { background:#f0f9ff; }
+tbody td { padding:13px 18px; color:#444; }
+
+.badge { padding:4px 10px; border-radius:20px; font-size:0.78rem; font-weight:600; }
+.badge-active   { background:#d1fae5; color:#065f46; }
+.badge-inactive { background:#fee2e2; color:#991b1b; }
+
+.btn-sm {
+    padding:5px 12px; border-radius:6px; font-size:0.82rem;
+    text-decoration:none; margin-right:4px; display:inline-block;
+}
+.btn-view   { background:#0077b6; color:white; }
+.btn-delete { background:#ef4444; color:white; }
+</style>
+
+<h1 style="text-align:center; margin-top:20px;">Admin Dashboard</h1>
+
+<!-- Stats Cards -->
+<div class="dashboard">
+    <div class="card"><h2>{{ total_users }}</h2><p>Total Users</p></div>
+    <div class="card"><h2>{{ total_doctors }}</h2><p>Doctors</p></div>
+    <div class="card"><h2>{{ total_patients }}</h2><p>Patients</p></div>
+    <div class="card"><h2>{{ total_appointments }}</h2><p>Appointments</p></div>
+</div>
+
+<!-- Quick Actions -->
+<div class="actions">
+    <a href="{% url 'admin_approval' %}">➕ Doctor Approvals</a>
+    <a href="#">📅 View Appointments</a>
+</div>
+
+<!-- Patient Table -->
+<div class="section">
+    <h2>Patient List</h2>
+    <div class="search-bar">
+        <input type="text" id="patientSearch"
+               placeholder="🔍 Search patients..."
+               onkeyup="filterPatients()">
+    </div>
+    <div class="table-wrapper">
+        <table id="patientTable">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Date of Birth</th>
+                    <th>Joined</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for patient in patients %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ patient.get_full_name|default:patient.username }}</td>
+                    <td>{{ patient.email }}</td>
+                    <td>{{ patient.phone|default:"—" }}</td>
+                    <td>{{ patient.date_of_birth|default:"—" }}</td>
+                    <td>{{ patient.date_joined|date:"M d, Y" }}</td>
+                    <td>
+                        {% if patient.is_active %}
+                            <span class="badge badge-active">Active</span>
+                        {% else %}
+                            <span class="badge badge-inactive">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'admin_patient_detail' patient.id %}"
+                           class="btn-sm btn-view">👁 View</a>
+                        <a href="{% url 'admin_delete_patient' patient.id %}"
+                           class="btn-sm btn-delete"
+                           onclick="return confirm('Delete this patient?')">🗑 Delete</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" style="text-align:center;color:#888;padding:30px;">
+                        No patients registered yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+function filterPatients() {
+    const val = document.getElementById('patientSearch').value.toLowerCase();
+    document.querySelectorAll('#patientTable tbody tr').forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(val) ? '' : 'none';
+    });
+}
+</script>
+
+{% endblock %}

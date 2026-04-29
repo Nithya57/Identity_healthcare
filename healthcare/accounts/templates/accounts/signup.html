@@ -1,0 +1,139 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Sign Up — MediCare{% endblock %}
+
+{% block extra_css %}
+<style>
+  .auth-wrapper { min-height:calc(100vh - 68px - 80px);display:flex;align-items:flex-start;justify-content:center;padding:3rem 1rem;background:linear-gradient(160deg,var(--sky) 0%,var(--light) 100%); }
+  .auth-box { background:white;border-radius:20px;box-shadow:0 8px 40px rgba(10,22,40,.12);width:100%;max-width:660px;overflow:hidden; }
+  .auth-header { background:linear-gradient(135deg,var(--navy),#102a4c);padding:2.5rem 2.5rem 2rem;text-align:center; }
+  .auth-header .icon { font-size:2.8rem;margin-bottom:.8rem; }
+  .auth-header h1 { font-family:'Playfair Display',serif;color:white;font-size:1.8rem;margin-bottom:.4rem; }
+  .auth-header p { color:rgba(255,255,255,.65);font-size:.9rem; }
+  .auth-body { padding:2.5rem; }
+  .form-row { display:grid;grid-template-columns:1fr 1fr;gap:1rem; }
+  @media(max-width:520px){ .form-row{grid-template-columns:1fr;} }
+  .form-group { margin-bottom:1.2rem; }
+  .form-group label { display:block;font-size:.82rem;font-weight:600;color:var(--navy);margin-bottom:.4rem; }
+  .form-group label .req { color:var(--red); }
+  .section-divider { text-align:center;margin:1.2rem 0 .8rem;font-size:.8rem;color:var(--muted);position:relative; }
+  .section-divider::before,.section-divider::after { content:'';position:absolute;top:50%;width:38%;height:1px;background:#e2e8f0; }
+  .section-divider::before{left:0;} .section-divider::after{right:0;}
+  #doctor-fields { display:none;background:linear-gradient(135deg,#ebf4ff,#e3f2fd);border:1px solid #bbdefb;border-radius:12px;padding:1.3rem;margin-bottom:1.2rem; }
+  #doctor-fields.show { display:block; }
+  #doctor-fields .doctor-label { font-size:.82rem;font-weight:700;color:#1565c0;margin-bottom:1rem; }
+  #doctor-notice { display:none;background:#fff3cd;border:1px solid #ffcc80;border-radius:10px;padding:1rem 1.2rem;margin-bottom:1.2rem;font-size:.85rem;color:#7c4f00;line-height:1.6; }
+  #doctor-notice.show { display:block; }
+  .login-link { text-align:center;margin-top:1.2rem;font-size:.88rem;color:var(--muted); }
+  .login-link a { color:var(--teal);font-weight:600;text-decoration:none; }
+  .helptext { font-size:.75rem;color:var(--muted);margin-top:.25rem; }
+  .errorlist { list-style:none;color:var(--red);font-size:.8rem;margin-top:.3rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-box">
+    <div class="auth-header">
+      <div class="icon"></div>
+      <h1>Create Your Account</h1>
+      <p>Join MediCare</p>
+    </div>
+    <div class="auth-body">
+      <form method="POST" novalidate>
+        {% csrf_token %}
+        <div class="form-row">
+          <div class="form-group">
+            <label>First Name <span class="req">*</span></label>
+            {{ form.first_name }}
+            {% if form.first_name.errors %}<ul class="errorlist">{% for e in form.first_name.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+          </div>
+          <div class="form-group">
+            <label>Last Name <span class="req">*</span></label>
+            {{ form.last_name }}
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Username <span class="req">*</span></label>
+          {{ form.username }}
+          {% if form.username.errors %}<ul class="errorlist">{% for e in form.username.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+        <div class="form-group">
+          <label>Email Address <span class="req">*</span></label>
+          {{ form.email }}
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Phone Number</label>
+            {{ form.phone }}
+          </div>
+          <div class="form-group">
+            <label>Date of Birth</label>
+            {{ form.date_of_birth }}
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Register As <span class="req">*</span></label>
+          {{ form.role }}
+          <div class="helptext">Selecting Doctor requires Admin approval before you can login.</div>
+        </div>
+
+        <div id="doctor-notice">
+          ⚠️ <strong>Important for Doctors:</strong> After registration, your account will be
+          <strong>Pending Approval</strong>. An Admin will review your credentials.
+          You will NOT be able to login until approved.
+        </div>
+
+        <div id="doctor-fields">
+          <div class="doctor-label">🩺 Doctor Credentials (Required for Verification)</div>
+          <div class="form-group">
+            <label>Specialization</label>
+            {{ form.specialization }}
+            <div class="helptext">e.g. Cardiology, Neurology, Orthopaedics</div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Medical License Number</label>
+              {{ form.license_number }}
+            </div>
+            <div class="form-group">
+              <label>Years of Experience</label>
+              {{ form.experience_years }}
+            </div>
+          </div>
+        </div>
+
+        <div class="section-divider">Password Setup</div>
+        <div class="form-group">
+          <label>Create Password <span class="req">*</span></label>
+          {{ form.password1 }}
+          {% if form.password1.errors %}<ul class="errorlist">{% for e in form.password1.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+        <div class="form-group">
+          <label>Confirm Password <span class="req">*</span></label>
+          {{ form.password2 }}
+          {% if form.password2.errors %}<ul class="errorlist">{% for e in form.password2.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+        <button type="submit" class="btn-primary"> Create My MediCare Account</button>
+        <p class="login-link">Already have an account? <a href="{% url 'login' %}">Sign in here</a></p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  const roleSelect = document.getElementById('id_role');
+  const doctorFields = document.getElementById('doctor-fields');
+  const doctorNotice = document.getElementById('doctor-notice');
+  function toggleDoctorFields() {
+    if (roleSelect.value === 'doctor') {
+      doctorFields.classList.add('show');
+      doctorNotice.classList.add('show');
+    } else {
+      doctorFields.classList.remove('show');
+      doctorNotice.classList.remove('show');
+    }
+  }
+  toggleDoctorFields();
+  roleSelect.addEventListener('change', toggleDoctorFields);
+</script>
+{% endblock %}

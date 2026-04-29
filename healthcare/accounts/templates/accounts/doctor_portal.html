@@ -1,0 +1,240 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Doctor Portal — MediCare{% endblock %}
+
+{% block extra_css %}
+<style>
+  .portal-layout { display:grid;grid-template-columns:260px 1fr;min-height:calc(100vh - 68px - 80px); }
+  @media(max-width:768px){ .portal-layout{grid-template-columns:1fr;} .sidebar{display:none;} }
+
+  .sidebar { background:var(--navy);padding:2rem 0;position:sticky;top:68px;height:calc(100vh - 68px);overflow-y:auto; }
+  .sidebar-profile { text-align:center;padding:0 1.5rem 1.5rem;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:1rem; }
+  .avatar { width:70px;height:70px;background:linear-gradient(135deg,#3182ce,#63b3ed);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 1rem;border:3px solid rgba(255,255,255,.15); }
+  .sidebar-profile h3 { color:white;font-size:1rem;font-weight:600; }
+  .role-badge { display:inline-block;padding:.2rem .8rem;border-radius:50px;font-size:.72rem;font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-top:.4rem;background:rgba(66,153,225,.2);color:#90cdf4; }
+  .sidebar-nav { padding:0 1rem; }
+  .sidebar-nav a { display:flex;align-items:center;gap:.8rem;color:rgba(255,255,255,.65);text-decoration:none;padding:.7rem 1rem;border-radius:8px;font-size:.9rem;font-weight:500;margin-bottom:.2rem;transition:all .2s; }
+  .sidebar-nav a:hover,.sidebar-nav a.active { background:rgba(255,255,255,.08);color:white; }
+  .sidebar-nav .icon { font-size:1.1rem;width:24px;text-align:center; }
+  .sidebar-nav .section-label { color:rgba(255,255,255,.3);font-size:.7rem;letter-spacing:2px;text-transform:uppercase;padding:.5rem 1rem;margin-top:.5rem; }
+
+  .main { padding:2.5rem;background:var(--light); }
+  .page-title { font-family:'Playfair Display',serif;font-size:1.8rem;color:var(--navy);margin-bottom:.3rem; }
+  .page-sub { color:var(--muted);font-size:.9rem;margin-bottom:2rem; }
+
+  .access-denied { background:white;border-radius:16px;padding:3rem;text-align:center;border:2px dashed #fecaca;box-shadow:0 2px 12px rgba(0,0,0,.06); }
+  .access-denied .icon { font-size:4rem;margin-bottom:1rem; }
+  .access-denied h2 { font-family:'Playfair Display',serif;color:#dc2626;margin-bottom:.6rem; }
+  .access-denied p { color:var(--muted);font-size:.9rem;line-height:1.6; }
+
+  .stats-row { display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1.2rem;margin-bottom:2rem; }
+  .stat-card { background:white;border-radius:14px;padding:1.4rem;box-shadow:0 2px 10px rgba(0,0,0,.06);border:1px solid #e8f0f5;display:flex;align-items:center;gap:1rem; }
+  .stat-icon { width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0; }
+  .stat-icon.blue { background:#ebf4ff; }
+  .stat-icon.green { background:#f0faf4; }
+  .stat-icon.teal { background:#e0f5f5; }
+  .stat-icon.gold { background:#fef9e7; }
+  .stat-card .num { font-size:1.5rem;font-weight:700;color:var(--navy);font-family:'Playfair Display',serif; }
+  .stat-card .lbl { font-size:.78rem;color:var(--muted);font-weight:500; }
+
+  .cards-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;margin-bottom:2rem; }
+  .card { background:white;border-radius:14px;padding:1.8rem;box-shadow:0 2px 10px rgba(0,0,0,.06);border:1px solid #e8f0f5; }
+  .card-title { font-size:1rem;font-weight:600;color:var(--navy);margin-bottom:1rem;padding-bottom:.7rem;border-bottom:1px solid #f0f4f8;display:flex;align-items:center;gap:.5rem; }
+
+  /* PATIENT TABLE */
+  .patient-table { width:100%;border-collapse:collapse;font-size:.85rem; }
+  .patient-table th { background:#f0f9f8;color:var(--teal);font-weight:600;padding:.6rem .8rem;text-align:left;font-size:.78rem;letter-spacing:.5px;text-transform:uppercase; }
+  .patient-table td { padding:.65rem .8rem;border-bottom:1px solid #f5f8fa;color:var(--navy); }
+  .patient-table tr:last-child td { border-bottom:none; }
+  .patient-table tr:hover td { background:#f9fcff; }
+
+  .badge { display:inline-block;padding:.2rem .7rem;border-radius:50px;font-size:.72rem;font-weight:600; }
+  .badge.stable   { background:#d4edda;color:#155724; }
+  .badge.review   { background:#fff3cd;color:#856404; }
+  .badge.critical { background:#f8d7da;color:#721c24; }
+  .badge.active   { background:#d1ecf1;color:#0c5460; }
+  .badge.done     { background:#d4edda;color:#155724; }
+
+  /* SCHEDULE */
+  .schedule-row { display:flex;align-items:center;gap:1rem;padding:.8rem 0;border-bottom:1px solid #f5f8fa;font-size:.88rem; }
+  .schedule-row:last-child { border-bottom:none; }
+  .time-box { background:var(--teal2);color:white;border-radius:8px;padding:.4rem .7rem;font-size:.78rem;font-weight:600;white-space:nowrap;flex-shrink:0; }
+  .schedule-patient { font-weight:500;color:var(--navy); }
+  .schedule-reason { color:var(--muted);font-size:.8rem; }
+
+  /* WRITE RX */
+  .rx-form { display:flex;flex-direction:column;gap:.8rem; }
+  .rx-form input, .rx-form select, .rx-form textarea {
+    width:100%;padding:.65rem .9rem;border:1.5px solid #d1dce8;border-radius:8px;
+    font-size:.88rem;font-family:'DM Sans',sans-serif;outline:none;
+    transition:border-color .2s;
+  }
+  .rx-form input:focus,.rx-form select:focus,.rx-form textarea:focus { border-color:var(--teal2); }
+  .rx-form textarea { min-height:80px;resize:vertical; }
+  .rx-form label { font-size:.78rem;font-weight:600;color:var(--navy);margin-bottom:-.4rem; }
+
+  .btn-action { display:inline-block;padding:.6rem 1.3rem;border-radius:8px;font-size:.85rem;font-weight:600;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;text-decoration:none;transition:all .2s; }
+  .btn-action.blue { background:#3182ce;color:white; }
+  .btn-action.blue:hover { background:#2b6cb0; }
+  .btn-action.outline { background:white;color:var(--teal);border:2px solid var(--teal2); }
+  .btn-action.outline:hover { background:var(--teal2);color:white; }
+
+  .rbac-box { background:linear-gradient(135deg,#ebf4ff,#e3f2fd);border:1px solid #bbdefb;border-radius:12px;padding:1.2rem 1.5rem;margin-bottom:2rem;font-size:.85rem;color:#1565c0;line-height:1.7; }
+  .rbac-box strong { color:var(--navy); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="portal-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-profile">
+      <div class="avatar">🩺</div>
+      <h3>Dr. {{ user.get_full_name|default:user.username }}</h3>
+      <span class="role-badge">Doctor</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="section-label">Clinical</div>
+      <a href="{% url 'doctor_portal' %}" class="active"><span class="icon">📊</span> My Dashboard</a>
+      <a href="#patients"><span class="icon">👥</span> My Patients</a>
+      <a href="#schedule"><span class="icon">🗓️</span> Today's Schedule</a>
+      <a href="#prescription"><span class="icon">📝</span> Write Prescription</a>
+      <a href="#lab"><span class="icon">🔬</span> Lab Orders</a>
+      <div class="section-label">Account</div>
+      <a href="{% url 'profile_edit' %}"><span class="icon">✏️</span> Edit Profile</a>
+      <a href="{% url 'dashboard' %}"><span class="icon">🏠</span> Main Dashboard</a>
+      <a href="{% url 'logout' %}" style="color:rgba(255,100,100,.7);margin-top:1rem"><span class="icon">🚪</span> Logout</a>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <h1 class="page-title">🩺 Doctor Portal</h1>
+    <p class="page-sub">Dr. {{ user.first_name|default:user.username }} — Clinical Management Dashboard</p>
+
+    {% if user.role != 'doctor' %}
+      <!-- ACCESS DENIED -->
+      <div class="access-denied">
+        <div class="icon">🚫</div>
+        <h2>Access Denied</h2>
+        <p>This page is only for <strong>Doctors</strong>.<br>
+        You are logged in as a <strong>{{ user.get_role_display }}</strong>.<br>
+        Patients cannot access doctor tools — this is <strong>Role-Based Authorization</strong> protecting the system.</p>
+      </div>
+
+    {% else %}
+      <!-- RBAC BOX -->
+      <div class="rbac-box">
+        🔐 <strong>Authorization Active:</strong> You can see this page because your role is <strong>Doctor</strong>.
+        Patients who try to visit <strong>/doctor-portal/</strong> will see an "Access Denied" message.
+        This is <strong>Role-Based Access Control (RBAC)</strong> — authorization controls what each role can do.
+      </div>
+
+      <!-- STATS -->
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-icon blue">👥</div><div><div class="num">{{ total_patients }}</div><div class="lbl">Total Patients</div></div></div>
+        <div class="stat-card"><div class="stat-icon gold">🗓️</div><div><div class="num">5</div><div class="lbl">Today's Appointments</div></div></div>
+        <div class="stat-card"><div class="stat-icon green">📝</div><div><div class="num">12</div><div class="lbl">Prescriptions This Month</div></div></div>
+        <div class="stat-card"><div class="stat-icon teal">🔬</div><div><div class="num">3</div><div class="lbl">Pending Lab Orders</div></div></div>
+      </div>
+
+      <!-- PATIENT LIST + SCHEDULE -->
+      <div class="cards-grid">
+
+        <div class="card" id="patients">
+          <div class="card-title">👥 My Patients</div>
+          <table class="patient-table">
+            <thead><tr><th>Patient</th><th>Age</th><th>Condition</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>Amit Kumar</td><td>45</td><td>Diabetes Type 2</td><td><span class="badge stable">Stable</span></td></tr>
+              <tr><td>Priya Singh</td><td>32</td><td>Hypertension</td><td><span class="badge review">Under Review</span></td></tr>
+              <tr><td>Ravi Sharma</td><td>67</td><td>Cardiac Arrest</td><td><span class="badge critical">Critical</span></td></tr>
+              <tr><td>Sunita Devi</td><td>28</td><td>Anaemia</td><td><span class="badge stable">Stable</span></td></tr>
+            </tbody>
+          </table>
+          <div style="margin-top:1rem">
+            <button class="btn-action outline">📋 View All Patient Records</button>
+          </div>
+        </div>
+
+        <div class="card" id="schedule">
+          <div class="card-title">🗓️ Today's Schedule</div>
+          <div class="schedule-row">
+            <div class="time-box">09:00 AM</div>
+            <div><div class="schedule-patient">Amit Kumar</div><div class="schedule-reason">Follow-up · Diabetes</div></div>
+            <span class="badge done">Done</span>
+          </div>
+          <div class="schedule-row">
+            <div class="time-box">10:30 AM</div>
+            <div><div class="schedule-patient">Priya Singh</div><div class="schedule-reason">Blood Pressure Review</div></div>
+            <span class="badge active">Now</span>
+          </div>
+          <div class="schedule-row">
+            <div class="time-box">12:00 PM</div>
+            <div><div class="schedule-patient">New Patient</div><div class="schedule-reason">First Consultation</div></div>
+            <span class="badge review">Upcoming</span>
+          </div>
+          <div class="schedule-row">
+            <div class="time-box">02:30 PM</div>
+            <div><div class="schedule-patient">Ravi Sharma</div><div class="schedule-reason">Post-op Checkup</div></div>
+            <span class="badge review">Upcoming</span>
+          </div>
+          <div class="schedule-row">
+            <div class="time-box">04:00 PM</div>
+            <div><div class="schedule-patient">Sunita Devi</div><div class="schedule-reason">Lab Results Review</div></div>
+            <span class="badge review">Upcoming</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- WRITE PRESCRIPTION -->
+      <div class="card" id="prescription">
+        <div class="card-title">📝 Write Prescription</div>
+        <p style="font-size:.85rem;color:var(--muted);margin-bottom:1rem">
+          Only doctors can write prescriptions. This form is hidden from patients — Authorization in action.
+        </p>
+        <div class="rx-form">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+            <div>
+              <label>Patient Name</label>
+              <input type="text" placeholder="Enter patient name">
+            </div>
+            <div>
+              <label>Date</label>
+              <input type="date">
+            </div>
+          </div>
+          <div>
+            <label>Medicine Name & Dosage</label>
+            <input type="text" placeholder="e.g. Metformin 500mg">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+            <div>
+              <label>Frequency</label>
+              <select>
+                <option>Once daily</option>
+                <option>Twice daily</option>
+                <option>Thrice daily</option>
+                <option>Once weekly</option>
+              </select>
+            </div>
+            <div>
+              <label>Duration</label>
+              <input type="text" placeholder="e.g. 30 days">
+            </div>
+          </div>
+          <div>
+            <label>Doctor's Notes</label>
+            <textarea placeholder="Special instructions for patient..."></textarea>
+          </div>
+          <div>
+            <button class="btn-action blue">📝 Issue Prescription</button>
+          </div>
+        </div>
+      </div>
+
+    {% endif %}
+  </main>
+</div>
+{% endblock %}

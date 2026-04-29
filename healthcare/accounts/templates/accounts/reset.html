@@ -1,0 +1,117 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Forgot Password — MediCare{% endblock %}
+
+{% block extra_css %}
+<style>
+  .auth-wrapper {
+    min-height: calc(100vh - 68px - 80px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1rem;
+    background: linear-gradient(160deg, var(--sky) 0%, var(--light) 100%);
+  }
+
+  .auth-box {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 8px 40px rgba(10,22,40,.12);
+    width: 100%;
+    max-width: 420px;
+    overflow: hidden;
+  }
+
+  .auth-header {
+    background: linear-gradient(135deg, var(--navy), #102a4c);
+    padding: 2rem;
+    text-align: center;
+  }
+
+  .auth-header h1 {
+    color: white;
+    font-size: 1.8rem;
+  }
+
+  .auth-body {
+    padding: 2rem;
+  }
+
+  .form-group {
+    margin-bottom: 1.2rem;
+  }
+
+  .form-group label {
+    font-weight: 600;
+    color: var(--navy);
+    font-size: .85rem;
+  }
+
+  .form-input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    margin-top: 5px;
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    background: var(--teal);
+    color: white;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn-primary:hover {
+    background: var(--navy);
+  }
+
+  .back-link {
+    text-align: center;
+    margin-top: 1rem;
+  }
+
+  .back-link a {
+    color: var(--teal);
+    text-decoration: none;
+    font-size: .85rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-box">
+
+    <div class="auth-header">
+      <h1>Forgot Password</h1>
+    </div>
+
+    <div class="auth-body">
+
+      <form method="POST">
+        {% csrf_token %}
+
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" name="email" class="form-input" placeholder="Enter your registered email" required>
+        </div>
+
+        <button type="submit" class="btn-primary">
+          Send Reset Link
+        </button>
+      </form>
+
+      <div class="back-link">
+        <a href="{% url 'login' %}">← Back to Login</a>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+{% endblock %}

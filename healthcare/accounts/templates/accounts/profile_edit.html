@@ -1,0 +1,185 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Edit Profile — MediCare{% endblock %}
+
+{% block extra_css %}
+<style>
+  .page-wrapper {
+    min-height: calc(100vh - 68px - 80px);
+    background: linear-gradient(160deg, var(--sky) 0%, var(--light) 100%);
+    padding: 3rem 1rem;
+  }
+  .profile-container {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .profile-header {
+    background: linear-gradient(135deg, var(--navy), #102a4c);
+    border-radius: 20px 20px 0 0;
+    padding: 2.5rem;
+    text-align: center;
+    color: white;
+  }
+  .avatar-circle {
+    width: 90px; height: 90px;
+    background: linear-gradient(135deg, var(--teal), var(--teal2));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.5rem;
+    margin: 0 auto 1rem;
+    border: 4px solid rgba(255,255,255,.2);
+  }
+  .profile-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    margin-bottom: .3rem;
+  }
+  .profile-header p { color: rgba(255,255,255,.6); font-size: .9rem; }
+
+  .profile-body {
+    background: white;
+    border-radius: 0 0 20px 20px;
+    padding: 2.5rem;
+    box-shadow: 0 8px 40px rgba(10,22,40,.12);
+  }
+
+  .section-label {
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 1rem;
+    padding-bottom: .5rem;
+    border-bottom: 2px solid var(--sky);
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  @media(max-width: 520px) { .form-row { grid-template-columns: 1fr; } }
+
+  .form-group { margin-bottom: 1.2rem; }
+  .form-group label {
+    display: block;
+    font-size: .82rem;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: .4rem;
+  }
+
+  .btn-row { display: flex; gap: 1rem; margin-top: 1.5rem; }
+  .btn-secondary {
+    flex: 1;
+    background: white;
+    color: var(--navy);
+    border: 2px solid #d1dce8;
+    padding: .85rem;
+    border-radius: 8px;
+    font-size: .95rem;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    transition: all .2s;
+    display: block;
+  }
+  .btn-secondary:hover { border-color: var(--teal); color: var(--teal); }
+  .btn-primary { flex: 2; }
+
+  .success-badge {
+    background: #d4edda;
+    color: #155724;
+    border-left: 4px solid var(--green);
+    border-radius: 8px;
+    padding: .9rem 1.2rem;
+    font-size: .88rem;
+    font-weight: 500;
+    margin-bottom: 1.5rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+  <div class="profile-container">
+
+    <div class="profile-header">
+      <div class="avatar-circle">
+        {% if user.role == 'doctor' %}🩺{% elif user.role == 'admin' %}👨‍💼{% else %}👤{% endif %}
+      </div>
+      <h1>Edit Your Profile</h1>
+      <p>{{ user.get_role_display }} · Member since {{ user.date_joined|date:"M Y" }}</p>
+    </div>
+
+    <div class="profile-body">
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="success-badge">✅ {{ message }}</div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="POST">
+        {% csrf_token %}
+
+        <div class="section-label">Personal Information</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>First Name</label>
+            <input type="text" name="first_name" class="form-input" value="{{ user.first_name }}" placeholder="First Name">
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <input type="text" name="last_name" class="form-input" value="{{ user.last_name }}" placeholder="Last Name">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" name="email" class="form-input" value="{{ user.email }}" placeholder="your@email.com">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="text" name="phone" class="form-input" value="{{ user.phone|default:'' }}" placeholder="+91 99999 99999">
+          </div>
+          <div class="form-group">
+            <label>Date of Birth</label>
+            <input type="date" name="date_of_birth" class="form-input" value="{{ user.date_of_birth|date:'Y-m-d'|default:'' }}">
+          </div>
+        </div>
+
+        <div class="section-label" style="margin-top:1.5rem">Account Info (Read Only)</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Username</label>
+            <input type="text" class="form-input" value="{{ user.username }}" disabled style="background:#f5f8fa;color:#999">
+          </div>
+          <div class="form-group">
+            <label>Role</label>
+            <input type="text" class="form-input" value="{{ user.get_role_display }}" disabled style="background:#f5f8fa;color:#999">
+          </div>
+        </div>
+
+        <div class="section-label" style="margin-top:1.5rem">Security</div>
+        <div style="background:#f0f9f8;border:1px solid #b2dfdb;border-radius:10px;padding:1.2rem;margin-bottom:1.5rem;font-size:.88rem;color:#00695c;line-height:1.6">
+          🔒 To change your password, use the <strong>Django Admin panel</strong> or contact system administrator.<br>
+          Your current password is stored as a <strong>PBKDF2-SHA256 hash</strong> and cannot be read by anyone.
+        </div>
+
+        <div class="btn-row">
+          <a href="{% url 'dashboard' %}" class="btn-secondary">← Back</a>
+          <button type="submit" class="btn-primary">💾 Save Changes</button>
+        </div>
+
+      </form>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

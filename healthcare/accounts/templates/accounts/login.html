@@ -1,0 +1,128 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Login — MediCare{% endblock %}
+
+{% block extra_css %}
+<style>
+  .auth-wrapper {
+    min-height: calc(100vh - 68px - 80px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1rem;
+    background: linear-gradient(160deg, var(--sky) 0%, var(--light) 100%);
+  }
+  .auth-box {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 8px 40px rgba(10,22,40,.12);
+    width: 100%;
+    max-width: 440px;
+    overflow: hidden;
+  }
+  .auth-header {
+    background: linear-gradient(135deg, var(--navy), #102a4c);
+    padding: 2.5rem 2.5rem 2rem;
+    text-align: center;
+  }
+  .auth-header .icon { font-size: 3rem; margin-bottom: .8rem; }
+  .auth-header h1 {
+    font-family: 'Playfair Display', serif;
+    color: white;
+    font-size: 1.9rem;
+    margin-bottom: .4rem;
+  }
+  .auth-header p { color: rgba(255,255,255,.65); font-size: .9rem; }
+
+  .auth-body { padding: 2.5rem; }
+
+  .form-group { margin-bottom: 1.3rem; }
+  .form-group label {
+    display: block;
+    font-size: .82rem;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: .4rem;
+  }
+
+  .signup-link {
+    text-align: center;
+    margin-top: 1.2rem;
+    font-size: .88rem;
+    color: var(--muted);
+  }
+  .signup-link a { color: var(--teal); font-weight: 600; text-decoration: none; }
+  .signup-link a:hover { text-decoration: underline; }
+
+  .auth-info {
+    background: var(--sky);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 1.5rem;
+    font-size: .82rem;
+    color: #0d5e6b;
+    border-left: 3px solid var(--teal2);
+    line-height: 1.6;
+  }
+
+  .auth-info strong { color: var(--navy); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-box">
+
+    <div class="auth-header">
+      <h1>Welcome Back</h1>
+      <p>Sign in to your MediCare account</p>
+    </div>
+
+    <div class="auth-body">
+
+      <form method="POST" novalidate>
+        {% csrf_token %}
+
+        <div class="form-group">
+          <label>Username</label>
+          {{ form.username }}
+          {% if form.username.errors %}
+            <ul class="errorlist">{% for e in form.username.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label>Password</label>
+          {{ form.password }}
+          {% if form.password.errors %}
+            <ul class="errorlist">{% for e in form.password.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+          {% endif %}
+        </div>
+
+        <div style="text-align:right; margin-top:-5px; margin-bottom:12px;">
+  <a href="{% url 'forgot_password' %}" 
+     style="font-size:13px; color:#0ea5a4; text-decoration:none;">
+     Forgot Password?
+  </a>
+</div>
+
+        {% if form.non_field_errors %}
+          <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:.9rem;margin-bottom:1rem;color:#dc2626;font-size:.88rem;">
+            ❌ Invalid username or password. Please try again.
+          </div>
+        {% endif %}
+
+        <button type="submit" class="btn-primary" style="margin-top:.5rem">
+           Sign In to MediCare
+        </button>
+
+        <p class="signup-link" style="margin-top:1.5rem">
+          New to MediCare? <a href="{% url 'signup' %}">Create an account</a>
+        </p>
+
+      </form>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,222 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Doctor Approval Panel — MediCare Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+  .portal-layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    min-height: calc(100vh - 68px - 80px);
+  }
+  @media(max-width:768px){ .portal-layout{grid-template-columns:1fr;} .sidebar{display:none;} }
+
+  .sidebar { background:var(--navy);padding:2rem 0;position:sticky;top:68px;height:calc(100vh - 68px);overflow-y:auto; }
+  .sidebar-profile { text-align:center;padding:0 1.5rem 1.5rem;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:1rem; }
+  .avatar { width:70px;height:70px;background:linear-gradient(135deg,#d69e2e,#f6e05e);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 1rem;border:3px solid rgba(255,255,255,.15); }
+  .sidebar-profile h3 { color:white;font-size:1rem;font-weight:600; }
+  .role-badge-admin { display:inline-block;padding:.2rem .8rem;border-radius:50px;font-size:.72rem;font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-top:.4rem;background:rgba(237,137,54,.2);color:#fbd38d; }
+  .sidebar-nav { padding:0 1rem; }
+  .sidebar-nav a { display:flex;align-items:center;gap:.8rem;color:rgba(255,255,255,.65);text-decoration:none;padding:.7rem 1rem;border-radius:8px;font-size:.9rem;font-weight:500;margin-bottom:.2rem;transition:all .2s; }
+  .sidebar-nav a:hover,.sidebar-nav a.active { background:rgba(255,255,255,.08);color:white; }
+  .sidebar-nav .icon { font-size:1.1rem;width:24px;text-align:center; }
+  .notif-dot { background:#e53e3e;color:white;border-radius:50%;width:20px;height:20px;font-size:.7rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-left:auto; }
+
+  .main { padding:2.5rem;background:var(--light); }
+  .page-title { font-family:'Playfair Display',serif;font-size:1.8rem;color:var(--navy);margin-bottom:.3rem; }
+  .page-sub { color:var(--muted);font-size:.9rem;margin-bottom:2rem; }
+
+  /* STATS */
+  .stats-row { display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1.2rem;margin-bottom:2rem; }
+  .stat-card { background:white;border-radius:14px;padding:1.4rem;box-shadow:0 2px 10px rgba(0,0,0,.06);border:1px solid #e8f0f5;display:flex;align-items:center;gap:1rem; }
+  .stat-icon { width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0; }
+  .stat-icon.orange { background:#fff5e6; }
+  .stat-icon.green  { background:#f0faf4; }
+  .stat-icon.blue   { background:#ebf4ff; }
+  .stat-card .num { font-size:1.5rem;font-weight:700;color:var(--navy);font-family:'Playfair Display',serif; }
+  .stat-card .lbl { font-size:.78rem;color:var(--muted);font-weight:500; }
+
+  /* HOW IT WORKS BOX */
+  .how-box { background:linear-gradient(135deg,#fff8e1,#fff3cd);border:1px solid #ffcc80;border-radius:12px;padding:1.3rem 1.5rem;margin-bottom:2rem;font-size:.88rem;color:#7c4f00;line-height:1.8; }
+  .how-box h4 { color:var(--navy);font-weight:700;margin-bottom:.5rem;font-size:.95rem; }
+  .flow { display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:.5rem; }
+  .flow-step { background:white;border:1px solid #ffcc80;border-radius:8px;padding:.3rem .8rem;font-size:.8rem;font-weight:600;color:#7c4f00; }
+  .flow-arrow { color:#d69e2e;font-weight:700;font-size:1.1rem; }
+
+  /* SECTION */
+  .section-heading { font-size:1.05rem;font-weight:700;color:var(--navy);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem; }
+  .count-badge { background:var(--teal2);color:white;border-radius:50px;padding:.15rem .65rem;font-size:.75rem;font-weight:600; }
+  .count-badge.orange { background:#e07b00; }
+
+  /* DOCTOR CARDS */
+  .doctors-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.2rem;margin-bottom:2.5rem; }
+
+  .doctor-card { background:white;border-radius:14px;padding:1.5rem;box-shadow:0 2px 10px rgba(0,0,0,.06);border:1px solid #e8f0f5; }
+  .doctor-card.pending { border-top:4px solid #e07b00; }
+  .doctor-card.approved { border-top:4px solid #38a169; }
+
+  .dc-header { display:flex;align-items:center;gap:1rem;margin-bottom:1.2rem; }
+  .dc-avatar { width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0; }
+  .dc-avatar.pending  { background:#fff3cd; }
+  .dc-avatar.approved { background:#d4edda; }
+  .dc-name { font-weight:600;color:var(--navy);font-size:1rem; }
+  .dc-username { color:var(--muted);font-size:.8rem; }
+
+  .dc-info { display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:1.2rem; }
+  .dc-field { font-size:.82rem; }
+  .dc-field .key { color:var(--muted);font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.3px; }
+  .dc-field .val { color:var(--navy);font-weight:500;margin-top:.1rem; }
+
+  .dc-actions { display:flex;gap:.7rem; }
+
+  .btn-approve { background:#38a169;color:white;border:none;padding:.6rem 1.2rem;border-radius:8px;font-size:.85rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;text-decoration:none;display:inline-block; }
+  .btn-approve:hover { background:#2f855a; }
+  .btn-reject  { background:white;color:#e53e3e;border:2px solid #e53e3e;padding:.6rem 1.2rem;border-radius:8px;font-size:.85rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;text-decoration:none;display:inline-block; }
+  .btn-reject:hover { background:#e53e3e;color:white; }
+
+  .empty-state { text-align:center;padding:2.5rem;color:var(--muted);background:white;border-radius:14px;border:2px dashed #e2e8f0; }
+  .empty-state .icon { font-size:2.5rem;margin-bottom:.8rem; }
+
+  .status-badge { display:inline-block;padding:.2rem .8rem;border-radius:50px;font-size:.72rem;font-weight:600; }
+  .status-badge.approved { background:#d4edda;color:#155724; }
+  .status-badge.pending  { background:#fff3cd;color:#856404; }
+
+  /* CONFIRM DIALOG style */
+  .confirm-note { font-size:.75rem;color:var(--muted);margin-top:.4rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="portal-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-profile">
+      <div class="avatar">👨‍💼</div>
+      <h3>{{ user.get_full_name|default:user.username }}</h3>
+      <span class="role-badge-admin">Admin</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="{% url 'dashboard' %}"><span class="icon">📊</span> Main Dashboard</a>
+      <a href="{% url 'admin_approval' %}" class="active">
+        <span class="icon">🩺</span> Doctor Approvals
+        {% if pending_count > 0 %}
+          <span class="notif-dot">{{ pending_count }}</span>
+        {% endif %}
+      </a>
+      <a href="/admin/"><span class="icon">⚙️</span> Django Admin Panel</a>
+      <a href="{% url 'profile_edit' %}"><span class="icon">✏️</span> Edit Profile</a>
+      <a href="{% url 'logout' %}" style="color:rgba(255,100,100,.7);margin-top:1rem"><span class="icon">🚪</span> Logout</a>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <h1 class="page-title"> Doctor Approval Panel</h1>
+    
+    
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon orange">⏳</div>
+        <div><div class="num">{{ pending_count }}</div><div class="lbl">Pending Approval</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">✅</div>
+        <div><div class="num">{{ approved_count }}</div><div class="lbl">Approved Doctors</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue">👥</div>
+        <div><div class="num">{{ pending_count|add:approved_count }}</div><div class="lbl">Total Registrations</div></div>
+      </div>
+    </div>
+
+    <!-- PENDING DOCTORS -->
+    <div class="section-heading">
+      Pending Approval
+      <span class="count-badge orange">{{ pending_count }}</span>
+    </div>
+
+    {% if pending_doctors %}
+      <div class="doctors-grid">
+        {% for doctor in pending_doctors %}
+        <div class="doctor-card pending">
+          <div class="dc-header">
+            <div class="dc-avatar pending">🩺</div>
+            <div>
+              <div class="dc-name">Dr. {{ doctor.get_full_name|default:doctor.username }}</div>
+              <div class="dc-username">@{{ doctor.username }} · <span class="status-badge pending">Pending</span></div>
+            </div>
+          </div>
+          <div class="dc-info">
+            <div class="dc-field"><div class="key">Email</div><div class="val">{{ doctor.email|default:"—" }}</div></div>
+            <div class="dc-field"><div class="key">Phone</div><div class="val">{{ doctor.phone|default:"—" }}</div></div>
+            <div class="dc-field"><div class="key">Specialization</div><div class="val">{{ doctor.specialization|default:"—" }}</div></div>
+            <div class="dc-field"><div class="key">License No.</div><div class="val">{{ doctor.license_number|default:"—" }}</div></div>
+            <div class="dc-field"><div class="key">Experience</div><div class="val">{{ doctor.experience_years|default:"—" }} yrs</div></div>
+            <div class="dc-field"><div class="key">Registered On</div><div class="val">{{ doctor.date_joined|date:"d M Y" }}</div></div>
+          </div>
+          <div class="dc-actions">
+            <!-- APPROVE BUTTON — sets is_approved = True in database -->
+            <a href="{% url 'approve_doctor' doctor.id %}"
+               class="btn-approve"
+               onclick="return confirm('Approve Dr. {{ doctor.get_full_name }}? They will be able to login immediately.')">
+              ✅ Approve
+            </a>
+            <!-- REJECT BUTTON — deletes the doctor account -->
+            <a href="{% url 'reject_doctor' doctor.id %}"
+               class="btn-reject"
+               onclick="return confirm('Reject Dr. {{ doctor.get_full_name }}? Their account will be permanently deleted.')">
+              ❌ Reject
+            </a>
+          </div>
+          <div class="confirm-note">⚠️ Approve only verified medical professionals with valid license.</div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state" style="margin-bottom:2rem">
+        <div class="icon">🎉</div>
+        <p>No pending approvals — all doctor registrations have been reviewed!</p>
+      </div>
+    {% endif %}
+
+    <!-- APPROVED DOCTORS -->
+    <div class="section-heading" style="margin-top:1rem">
+      ✅ Approved Doctors
+      <span class="count-badge">{{ approved_count }}</span>
+    </div>
+
+    {% if approved_doctors %}
+      <div class="doctors-grid">
+        {% for doctor in approved_doctors %}
+        <div class="doctor-card approved">
+          <div class="dc-header">
+            <div class="dc-avatar approved">🩺</div>
+            <div>
+              <div class="dc-name">Dr. {{ doctor.get_full_name|default:doctor.username }}</div>
+              <div class="dc-username">@{{ doctor.username }} · <span class="status-badge approved">Approved</span></div>
+            </div>
+          </div>
+          <div class="dc-info">
+            <div class="dc-field"><div class="key">Email</div><div class="val">{{ doctor.email|default:"—" }}</div></div>
+            <div class="dc-field"><div class="key">Phone</div><div class="val">{{ doctor.phone|default:"—" }}</div></div>
+            <div class="dc-field"><div class="key">Specialization</div><div class="val">{{ doctor.specialization|default:"—" }}</div></div>
+            <div class="dc-field"><div class="key">License No.</div><div class="val">{{ doctor.license_number|default:"—" }}</div></div>
+            <div class="dc-field"><div class="key">Experience</div><div class="val">{{ doctor.experience_years|default:"—" }} yrs</div></div>
+            <div class="dc-field"><div class="key">Last Login</div><div class="val">{{ doctor.last_login|date:"d M Y"|default:"Never" }}</div></div>
+          </div>
+          <div>
+            <span style="font-size:.82rem;color:#38a169;font-weight:600;">✅ Active — Can login to portal</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="icon">🩺</div>
+        <p>No approved doctors yet. Approve pending registrations above.</p>
+      </div>
+    {% endif %}
+
+  </main>
+</div>
+{% endblock %}

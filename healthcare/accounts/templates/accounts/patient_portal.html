@@ -1,0 +1,222 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Patient Portal — MediCare{% endblock %}
+
+{% block extra_css %}
+<style>
+  .portal-layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    min-height: calc(100vh - 68px - 80px);
+  }
+  @media(max-width:768px){ .portal-layout{grid-template-columns:1fr;} .sidebar{display:none;} }
+
+  .sidebar {
+    background: var(--navy);
+    padding: 2rem 0;
+    position: sticky; top: 68px;
+    height: calc(100vh - 68px);
+    overflow-y: auto;
+  }
+  .sidebar-profile { text-align:center; padding:0 1.5rem 1.5rem; border-bottom:1px solid rgba(255,255,255,.08); margin-bottom:1rem; }
+  .avatar { width:70px;height:70px;background:linear-gradient(135deg,#38a169,#48bb78);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 1rem;border:3px solid rgba(255,255,255,.15); }
+  .sidebar-profile h3 { color:white;font-size:1rem;font-weight:600; }
+  .role-badge { display:inline-block;padding:.2rem .8rem;border-radius:50px;font-size:.72rem;font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-top:.4rem;background:rgba(56,161,105,.2);color:#68d391; }
+  .sidebar-nav { padding:0 1rem; }
+  .sidebar-nav a { display:flex;align-items:center;gap:.8rem;color:rgba(255,255,255,.65);text-decoration:none;padding:.7rem 1rem;border-radius:8px;font-size:.9rem;font-weight:500;margin-bottom:.2rem;transition:all .2s; }
+  .sidebar-nav a:hover,.sidebar-nav a.active { background:rgba(255,255,255,.08);color:white; }
+  .sidebar-nav a .icon { font-size:1.1rem;width:24px;text-align:center; }
+  .sidebar-nav .section-label { color:rgba(255,255,255,.3);font-size:.7rem;letter-spacing:2px;text-transform:uppercase;padding:.5rem 1rem;margin-top:.5rem; }
+
+  .main { padding:2.5rem;background:var(--light); }
+  .page-title { font-family:'Playfair Display',serif;font-size:1.8rem;color:var(--navy);margin-bottom:.3rem; }
+  .page-sub { color:var(--muted);font-size:.9rem;margin-bottom:2rem; }
+
+  /* ACCESS DENIED BOX */
+  .access-denied {
+    background:white;border-radius:16px;padding:3rem;text-align:center;
+    border:2px dashed #fecaca;box-shadow:0 2px 12px rgba(0,0,0,.06);
+  }
+  .access-denied .icon { font-size:4rem;margin-bottom:1rem; }
+  .access-denied h2 { font-family:'Playfair Display',serif;color:#dc2626;margin-bottom:.6rem; }
+  .access-denied p { color:var(--muted);font-size:.9rem;line-height:1.6; }
+
+  /* STATS */
+  .stats-row { display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1.2rem;margin-bottom:2rem; }
+  .stat-card { background:white;border-radius:14px;padding:1.4rem;box-shadow:0 2px 10px rgba(0,0,0,.06);border:1px solid #e8f0f5;display:flex;align-items:center;gap:1rem; }
+  .stat-icon { width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0; }
+  .stat-icon.green { background:#f0faf4; }
+  .stat-icon.blue  { background:#ebf4ff; }
+  .stat-icon.teal  { background:#e0f5f5; }
+  .stat-card .num { font-size:1.5rem;font-weight:700;color:var(--navy);font-family:'Playfair Display',serif; }
+  .stat-card .lbl { font-size:.78rem;color:var(--muted);font-weight:500; }
+
+  /* CARDS */
+  .cards-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;margin-bottom:2rem; }
+  .card { background:white;border-radius:14px;padding:1.8rem;box-shadow:0 2px 10px rgba(0,0,0,.06);border:1px solid #e8f0f5; }
+  .card-title { font-size:1rem;font-weight:600;color:var(--navy);margin-bottom:1rem;padding-bottom:.7rem;border-bottom:1px solid #f0f4f8;display:flex;align-items:center;gap:.5rem; }
+
+  /* APPOINTMENT ROW */
+  .appt-row { display:flex;align-items:center;justify-content:space-between;padding:.8rem 0;border-bottom:1px solid #f5f8fa;font-size:.88rem; }
+  .appt-row:last-child { border-bottom:none; }
+  .appt-doc { font-weight:500;color:var(--navy); }
+  .appt-dept { color:var(--muted);font-size:.8rem; }
+  .appt-date { color:var(--teal);font-weight:500; }
+  .badge { display:inline-block;padding:.2rem .7rem;border-radius:50px;font-size:.72rem;font-weight:600; }
+  .badge.confirmed { background:#d4edda;color:#155724; }
+  .badge.pending   { background:#fff3cd;color:#856404; }
+  .badge.active    { background:#d1ecf1;color:#0c5460; }
+
+  /* PRESCRIPTION ROW */
+  .rx-row { display:flex;align-items:flex-start;gap:1rem;padding:.8rem 0;border-bottom:1px solid #f5f8fa; }
+  .rx-row:last-child { border-bottom:none; }
+  .rx-icon { font-size:1.3rem;flex-shrink:0; }
+  .rx-name { font-weight:600;color:var(--navy);font-size:.9rem; }
+  .rx-dose { color:var(--muted);font-size:.8rem;margin-top:.1rem; }
+
+  /* LAB ROW */
+  .lab-row { display:flex;justify-content:space-between;align-items:center;padding:.8rem 0;border-bottom:1px solid #f5f8fa;font-size:.88rem; }
+  .lab-row:last-child{border-bottom:none;}
+  .lab-name { font-weight:500;color:var(--navy); }
+  .lab-date { color:var(--muted);font-size:.8rem; }
+  .badge.ready    { background:#d4edda;color:#155724; }
+  .badge.progress { background:#e3f2fd;color:#1565c0; }
+
+  .btn-action { display:inline-block;padding:.55rem 1.2rem;border-radius:8px;font-size:.82rem;font-weight:600;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;text-decoration:none;transition:all .2s; }
+  .btn-action.teal { background:var(--teal2);color:white; }
+  .btn-action.teal:hover { background:var(--teal); }
+  .btn-action.outline { background:white;color:var(--teal);border:2px solid var(--teal2); }
+  .btn-action.outline:hover { background:var(--teal2);color:white; }
+
+  /* RBAC INFO BOX */
+  .rbac-box { background:linear-gradient(135deg,#e0f5f5,#f0faf4);border:1px solid #b2dfdb;border-radius:12px;padding:1.2rem 1.5rem;margin-bottom:2rem;font-size:.85rem;color:#00695c;line-height:1.7; }
+  .rbac-box strong { color:var(--navy); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="portal-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-profile">
+      <div class="avatar">👤</div>
+      <h3>{{ user.get_full_name|default:user.username }}</h3>
+      <span class="role-badge">Patient</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="section-label">My Health</div>
+      <a href="{% url 'patient_portal' %}" class="active"><span class="icon">📊</span> My Dashboard</a>
+      <a href="#appointments"><span class="icon">🗓️</span> Appointments</a>
+      <a href="#prescriptions"><span class="icon">💊</span> Prescriptions</a>
+      <a href="#lab"><span class="icon">🧪</span> Lab Reports</a>
+      <a href="#records"><span class="icon">📋</span> Medical Records</a>
+      <div class="section-label">Account</div>
+      <a href="{% url 'profile_edit' %}"><span class="icon">✏️</span> Edit Profile</a>
+      <a href="{% url 'dashboard' %}"><span class="icon">🏠</span> Main Dashboard</a>
+      <a href="{% url 'logout' %}" style="color:rgba(255,100,100,.7);margin-top:1rem"><span class="icon">🚪</span> Logout</a>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <h1 class="page-title">👤 Patient Portal</h1>
+    <p class="page-sub">Welcome, {{ user.first_name|default:user.username }} — Your personal health dashboard</p>
+
+    {% if user.role != 'patient' %}
+      <!-- ACCESS DENIED — shown if a doctor/admin visits this URL -->
+      <div class="access-denied">
+        <div class="icon">🚫</div>
+        <h2>Access Denied</h2>
+        <p>This page is only for <strong>Patients</strong>.<br>
+        You are logged in as a <strong>{{ user.get_role_display }}</strong>.<br>
+        This is <strong>Role-Based Authorization</strong> in action — your role determines what you can access.</p>
+      </div>
+
+    {% else %}
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-icon green">🗓️</div><div><div class="num">2</div><div class="lbl">Upcoming Appointments</div></div></div>
+        <div class="stat-card"><div class="stat-icon blue">💊</div><div><div class="num">3</div><div class="lbl">Active Prescriptions</div></div></div>
+        <div class="stat-card"><div class="stat-icon teal">🧪</div><div><div class="num">1</div><div class="lbl">Lab Reports Ready</div></div></div>
+        <div class="stat-card"><div class="stat-icon green">📋</div><div><div class="num">5</div><div class="lbl">Total Visits</div></div></div>
+      </div>
+
+      
+      <div class="cards-grid">
+
+        <div class="card" id="appointments">
+          <div class="card-title">🗓️ My Appointments</div>
+          <div class="appt-row">
+            <div><div class="appt-doc">Dr. Rajesh Sharma</div><div class="appt-dept">Cardiology</div></div>
+            <div class="appt-date">28 Apr 2025</div>
+            <span class="badge confirmed">Confirmed</span>
+          </div>
+          <div class="appt-row">
+            <div><div class="appt-doc">Dr. Sneha Patel</div><div class="appt-dept">Neurology</div></div>
+            <div class="appt-date">03 May 2025</div>
+            <span class="badge pending">Pending</span>
+          </div>
+          <div style="margin-top:1rem">
+            <button class="btn-action teal">+ Book New Appointment</button>
+          </div>
+        </div>
+
+        <div class="card" id="prescriptions">
+          <div class="card-title">💊 Active Prescriptions</div>
+          <div class="rx-row">
+            <div class="rx-icon">💊</div>
+            <div><div class="rx-name">Metformin 500mg</div><div class="rx-dose">Twice daily after meals · 30 days</div></div>
+            <span class="badge active">Active</span>
+          </div>
+          <div class="rx-row">
+            <div class="rx-icon">💊</div>
+            <div><div class="rx-name">Atorvastatin 10mg</div><div class="rx-dose">Once at night · 60 days</div></div>
+            <span class="badge active">Active</span>
+          </div>
+          <div class="rx-row">
+            <div class="rx-icon">💊</div>
+            <div><div class="rx-name">Vitamin D3 60K IU</div><div class="rx-dose">Once weekly · 8 weeks</div></div>
+            <span class="badge active">Active</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- LAB + RECORDS -->
+      <div class="cards-grid">
+
+        <div class="card" id="lab">
+          <div class="card-title">🧪 Lab Reports</div>
+          <div class="lab-row">
+            <div><div class="lab-name">Complete Blood Count (CBC)</div><div class="lab-date">22 Apr 2025</div></div>
+            <span class="badge ready">Ready</span>
+          </div>
+          <div class="lab-row">
+            <div><div class="lab-name">HbA1c Blood Sugar Test</div><div class="lab-date">23 Apr 2025</div></div>
+            <span class="badge progress">In Progress</span>
+          </div>
+          <div style="margin-top:1rem">
+            <button class="btn-action outline">📥 Download Reports</button>
+          </div>
+        </div>
+
+        <div class="card" id="records">
+          <div class="card-title">📋 Medical Records</div>
+          <div class="appt-row">
+            <div><div class="appt-doc">Cardiology Consultation</div><div class="appt-dept">Dr. Rajesh Sharma</div></div>
+            <div class="appt-date">10 Mar 2025</div>
+          </div>
+          <div class="appt-row">
+            <div><div class="appt-doc">General Check-up</div><div class="appt-dept">Dr. Priya Nair</div></div>
+            <div class="appt-date">15 Jan 2025</div>
+          </div>
+          <div class="appt-row">
+            <div><div class="appt-doc">Blood Test Review</div><div class="appt-dept">Dr. Sneha Patel</div></div>
+            <div class="appt-date">20 Nov 2024</div>
+          </div>
+        </div>
+
+      </div>
+    {% endif %}
+  </main>
+</div>
+{% endblock %}

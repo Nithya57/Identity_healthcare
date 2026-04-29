@@ -1,0 +1,227 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Contact Us — MediCare{% endblock %}
+
+{% block extra_css %}
+<style>
+  .hero-contact {
+    background: linear-gradient(135deg, var(--navy), #0d3d56);
+    padding: 3.5rem 2rem;
+    text-align: center;
+    color: white;
+  }
+  .hero-contact h1 { font-family:'Playfair Display',serif; font-size:2.4rem; margin-bottom:.6rem; }
+  .hero-contact h1 span { color: var(--teal2); }
+  .hero-contact p { color:rgba(255,255,255,.7); font-size:.95rem; }
+
+  .contact-section { padding:4rem 2rem; background:var(--light); }
+  .contact-grid {
+    display:grid;
+    grid-template-columns:1fr 1.6fr;
+    gap:2.5rem;
+    max-width:1000px;
+    margin:0 auto;
+  }
+  @media(max-width:768px){ .contact-grid{grid-template-columns:1fr;} }
+
+  /* INFO CARDS */
+  .info-cards { display:flex; flex-direction:column; gap:1.2rem; }
+  .info-card {
+    background:white;
+    border-radius:14px;
+    padding:1.5rem;
+    box-shadow:0 2px 12px rgba(0,0,0,.07);
+    border:1px solid #e8f0f5;
+    display:flex; align-items:flex-start; gap:1rem;
+    transition:transform .2s;
+  }
+  .info-card:hover { transform:translateY(-2px); }
+  .info-icon {
+    width:48px; height:48px;
+    background:linear-gradient(135deg,var(--teal),var(--teal2));
+    border-radius:12px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.3rem;
+    flex-shrink:0;
+  }
+  .info-card h4 { font-size:.9rem; font-weight:600; color:var(--navy); margin-bottom:.3rem; }
+  .info-card p  { font-size:.83rem; color:var(--muted); line-height:1.6; margin:0; }
+
+  /* FORM */
+  .contact-form-card {
+    background:white;
+    border-radius:20px;
+    padding:2.5rem;
+    box-shadow:0 4px 24px rgba(10,22,40,.1);
+    border:1px solid #e8f0f5;
+  }
+  .contact-form-card h2 {
+    font-family:'Playfair Display',serif;
+    font-size:1.5rem;
+    color:var(--navy);
+    margin-bottom:.4rem;
+  }
+  .contact-form-card .sub { color:var(--muted); font-size:.88rem; margin-bottom:1.8rem; }
+
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  @media(max-width:520px){ .form-row{grid-template-columns:1fr;} }
+  .form-group { margin-bottom:1.2rem; }
+  .form-group label { display:block; font-size:.82rem; font-weight:600; color:var(--navy); margin-bottom:.4rem; }
+  textarea.form-input { resize:vertical; min-height:130px; }
+
+  .select-input {
+    width:100%; padding:.75rem 1rem;
+    border:1.5px solid #d1dce8; border-radius:8px;
+    font-size:.92rem; font-family:'DM Sans',sans-serif;
+    background:white; color:var(--navy);
+    transition:border-color .2s; outline:none;
+  }
+  .select-input:focus { border-color:var(--teal2); box-shadow:0 0 0 3px rgba(20,160,133,.15); }
+
+  .sent-msg {
+    background:#d4edda; color:#155724;
+    border-radius:10px; padding:1.2rem;
+    text-align:center; font-weight:500;
+    margin-bottom:1.5rem;
+    border-left:4px solid var(--green);
+  }
+
+  /* MAP-LIKE BOX */
+  .map-box {
+    background:var(--navy);
+    border-radius:16px;
+    padding:3rem 2rem;
+    text-align:center;
+    color:white;
+    margin-top:2.5rem;
+    max-width:1000px;
+    margin-left:auto; margin-right:auto;
+  }
+  .map-box .big-icon { font-size:3.5rem; margin-bottom:1rem; }
+  .map-box h3 { font-family:'Playfair Display',serif; font-size:1.4rem; margin-bottom:.5rem; }
+  .map-box p { color:rgba(255,255,255,.65); font-size:.9rem; line-height:1.6; }
+  .map-box .address {
+    display:inline-block;
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.15);
+    border-radius:10px;
+    padding:.8rem 2rem;
+    margin-top:1rem;
+    font-size:.9rem;
+    color:var(--teal2);
+    font-weight:500;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="hero-contact">
+  <h1>Contact <span>MediCare</span></h1>
+  <p>We're here to help — reach out for medical queries, technical support, or feedback</p>
+</section>
+
+<section class="contact-section">
+  <div class="contact-grid">
+
+    <!-- INFO -->
+    <div class="info-cards">
+      <div class="info-card">
+        <div class="info-icon">📞</div>
+        <div>
+          <h4>Emergency Helpline</h4>
+          <p>+91 1800-MEDICARE (24/7)<br>For urgent medical assistance</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">📧</div>
+        <div>
+          <h4>Email Support</h4>
+          <p>support@medicare.health<br>Response within 2 business hours</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">🏥</div>
+        <div>
+          <h4>Main Hospital</h4>
+          <p>MediCare Tower, Sector 12<br>Bangalore, Karnataka — 560001</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">🕐</div>
+        <div>
+          <h4>OPD Timings</h4>
+          <p>Monday – Saturday: 8 AM – 8 PM<br>Emergency: 24 × 7</p>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-icon">🔐</div>
+        <div>
+          <h4>Tech / Portal Support</h4>
+          <p>techsupport@medicare.health<br>For login, password & account issues</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORM -->
+    <div class="contact-form-card">
+      <h2>Send Us a Message</h2>
+      <p class="sub">Fill in the form and our team will get back to you within 24 hours</p>
+
+      {% if sent %}
+        <div class="sent-msg">✅ Your message has been sent! We'll respond within 24 hours.</div>
+      {% endif %}
+
+      <form method="POST">
+        {% csrf_token %}
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Your Name *</label>
+            <input type="text" name="name" class="form-input" placeholder="Full Name" required>
+          </div>
+          <div class="form-group">
+            <label>Email Address *</label>
+            <input type="email" name="email" class="form-input" placeholder="your@email.com" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="text" name="phone" class="form-input" placeholder="+91 99999 99999">
+        </div>
+
+        <div class="form-group">
+          <label>Department / Query Type *</label>
+          <select name="department" class="select-input" required>
+            <option value="">-- Select --</option>
+            <option>General Enquiry</option>
+            <option>Appointment Booking</option>
+            <option>Technical Support (Portal)</option>
+            <option>Billing & Insurance</option>
+            <option>Medical Records</option>
+            <option>Emergency</option>
+            <option>Feedback / Complaint</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Your Message *</label>
+          <textarea name="message" class="form-input" placeholder="Describe your query in detail..." required></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary">Send Message</button>
+      </form>
+    </div>
+
+  </div>
+
+  <!-- LOCATION BOX -->
+  <div class="map-box">
+    <h3>Visit Us In Person</h3>
+    <p>Our hospital is located in the heart of Bangalore, easily accessible by metro and bus.</p>
+    <div class="address">🏥 MediCare Tower, Sector 12, Bangalore, Karnataka — 560001</div>
+  </div>
+
+</section>
+
+{% endblock %}

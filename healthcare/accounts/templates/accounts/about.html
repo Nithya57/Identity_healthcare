@@ -1,0 +1,228 @@
+{% extends 'accounts/base.html' %}
+{% block title %}About Us — MediCare{% endblock %}
+
+{% block extra_css %}
+<style>
+  .hero-about {
+    background: linear-gradient(135deg, var(--navy) 0%, #0d3d56 100%);
+    padding: 4rem 2rem;
+    text-align: center;
+    color: white;
+  }
+  .hero-about h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    margin-bottom: .8rem;
+  }
+  .hero-about h1 span { color: var(--teal2); }
+  .hero-about p { color: rgba(255,255,255,.7); font-size: 1rem; max-width: 550px; margin: 0 auto; line-height: 1.7; }
+
+  .section { padding: 4rem 2rem; }
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.9rem;
+    color: var(--navy);
+    margin-bottom: .5rem;
+  }
+  .section-sub { color: var(--muted); margin-bottom: 2.5rem; font-size: .95rem; }
+
+  /* MISSION */
+  .mission-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: center;
+  }
+  @media(max-width:768px){ .mission-grid { grid-template-columns:1fr; } }
+
+  .mission-text h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    color: var(--navy);
+    margin-bottom: 1rem;
+  }
+  .mission-text p { color: var(--muted); line-height: 1.8; margin-bottom: 1rem; font-size: .95rem; }
+
+  .mission-values { display: flex; flex-direction: column; gap: .8rem; }
+  .value-item {
+    display: flex; align-items: flex-start; gap: .8rem;
+    background: var(--sky);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    border-left: 3px solid var(--teal2);
+  }
+  .value-item .icon { font-size: 1.3rem; flex-shrink: 0; }
+  .value-item h4 { font-size: .9rem; font-weight: 600; color: var(--navy); margin-bottom: .2rem; }
+  .value-item p  { font-size: .82rem; color: var(--muted); margin: 0; }
+
+  /* TEAM */
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+  }
+  .team-card {
+    background: white;
+    border-radius: 16px;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    box-shadow: 0 2px 12px rgba(0,0,0,.07);
+    border: 1px solid #e8f0f5;
+    transition: transform .2s;
+  }
+  .team-card:hover { transform: translateY(-4px); }
+  .team-avatar {
+    width: 75px; height: 75px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--teal), var(--teal2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem;
+    margin: 0 auto 1rem;
+  }
+  .team-card h3 { font-size: 1rem; font-weight: 600; color: var(--navy); }
+  .team-card .designation { font-size: .82rem; color: var(--teal); font-weight: 500; margin: .3rem 0 .6rem; }
+  .team-card p { font-size: .82rem; color: var(--muted); line-height: 1.5; }
+
+  /* STATS */
+  .stats-section {
+    background: var(--navy);
+    padding: 4rem 2rem;
+    color: white;
+  }
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 2rem;
+    text-align: center;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .stat-item .num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    color: var(--teal2);
+    font-weight: 700;
+  }
+  .stat-item .lbl { color: rgba(255,255,255,.65); font-size: .88rem; margin-top: .3rem; }
+
+  /* WHY US */
+  .why-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1.5rem;
+  }
+  .why-card {
+    background: white;
+    border-radius: 14px;
+    padding: 1.8rem;
+    border: 1px solid #e8f0f5;
+    box-shadow: 0 2px 10px rgba(0,0,0,.05);
+  }
+  .why-card .icon { font-size: 2rem; margin-bottom: .8rem; }
+  .why-card h3 { font-size: .95rem; font-weight: 600; color: var(--navy); margin-bottom: .5rem; }
+  .why-card p  { font-size: .85rem; color: var(--muted); line-height: 1.6; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero-about">
+  <h1>About <span>MediCare</span></h1>
+  <p>A trusted digital healthcare platform built on security, compassion, and innovation — serving patients and doctors since 2020.</p>
+</section>
+
+<!-- MISSION -->
+<section class="section" style="background:var(--light)">
+  <div class="container">
+    <div class="mission-grid">
+      <div class="mission-text">
+        <h2>Our Mission &amp; Vision</h2>
+        <p>MediCare was founded with a simple belief: every patient deserves secure, accessible, and dignified healthcare. We built a platform where identity is protected, records are private, and doctors can focus on healing.</p>
+        <p>Our Identity Security Framework ensures that only the right people see the right information — patients see their own records, doctors see their patients, and administrators maintain system integrity.</p>
+      </div>
+      <div class="mission-values">
+        <div class="value-item">
+          <div class="icon">🔐</div>
+          <div><h4>Security First</h4><p>Every password hashed, every session protected, every form CSRF-secured.</p></div>
+        </div>
+        <div class="value-item">
+          <div class="icon">🤝</div>
+          <div><h4>Patient Trust</h4><p>We never share or sell patient data. Your health is your private matter.</p></div>
+        </div>
+        <div class="value-item">
+          <div class="icon">🌐</div>
+          <div><h4>24/7 Accessibility</h4><p>Access your health records and appointments anytime, anywhere.</p></div>
+        </div>
+        <div class="value-item">
+          <div class="icon">🧬</div>
+          <div><h4>Medical Excellence</h4><p>Partnered with 500+ specialist doctors across 20+ departments.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats-section">
+  <div class="stats-row">
+    <div class="stat-item"><div class="num">10K+</div><div class="lbl">Registered Patients</div></div>
+    <div class="stat-item"><div class="num">500+</div><div class="lbl">Specialist Doctors</div></div>
+    <div class="stat-item"><div class="num">20+</div><div class="lbl">Departments</div></div>
+    <div class="stat-item"><div class="num">4+</div><div class="lbl">Years of Service</div></div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section class="section" style="background:var(--light)">
+  <div class="container">
+    <h2 class="section-title" style="text-align:center">Meet Our Leadership</h2>
+    <p class="section-sub" style="text-align:center">Experienced professionals dedicated to healthcare excellence</p>
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="team-avatar">👨‍⚕️</div>
+        <h3>Dr. Rajesh Sharma</h3>
+        <div class="designation">Chief Medical Officer</div>
+        <p>30+ years in cardiology. Leads clinical standards and patient care protocols.</p>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">👩‍💼</div>
+        <h3>Priya Nair</h3>
+        <div class="designation">Chief Executive Officer</div>
+        <p>Healthcare management expert. Drives strategic partnerships and hospital operations.</p>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">👨‍💻</div>
+        <h3>Arjun Mehta</h3>
+        <div class="designation">Head of Cybersecurity</div>
+        <p>Built the identity security framework protecting all patient data on the platform.</p>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">👩‍⚕️</div>
+        <h3>Dr. Sneha Patel</h3>
+        <div class="designation">Head of Neurology</div>
+        <p>Pioneer in digital neurological assessment. Leads the telemedicine program.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section class="section">
+  <div class="container">
+    <h2 class="section-title" style="text-align:center">Why Choose MediCare?</h2>
+    <p class="section-sub" style="text-align:center">What makes our platform different</p>
+    <div class="why-grid">
+      <div class="why-card"><div class="icon">🛡️</div><h3>ISO-Grade Security</h3><p>Password hashing, session tokens, CSRF protection and role-based access on every page.</p></div>
+      <div class="why-card"><div class="icon">📱</div><h3>Mobile Friendly</h3><p>Access your portal from any device — phone, tablet, or desktop.</p></div>
+      <div class="why-card"><div class="icon">🔬</div><h3>Digital Lab Reports</h3><p>Get lab results delivered securely to your dashboard within hours.</p></div>
+      <div class="why-card"><div class="icon">🗓️</div><h3>Easy Appointments</h3><p>Book, reschedule, or cancel appointments online with instant confirmation.</p></div>
+      <div class="why-card"><div class="icon">💊</div><h3>E-Prescriptions</h3><p>Doctors issue digital prescriptions directly to your patient profile.</p></div>
+      <div class="why-card"><div class="icon">🤖</div><h3>24/7 Support</h3><p>Round-the-clock helpdesk for technical and medical assistance.</p></div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
